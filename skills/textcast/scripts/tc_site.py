@@ -195,6 +195,7 @@ def render_index(root: Path, ui_lang: str) -> str:
         "nav_index": ui.t("nav_index"),
         "stats": ui.t("idx_stats", cats=len(cats), pages=sum(len(c["items"]) for c in cats)),
         "search_placeholder": ui.t("search_placeholder"),
+        "source_label": ui.t("tok_source"),
         "filter_all": ui.t("filter_all"),
         "filter_clear": ui.t("filter_clear"),
         "summary_label": ui.t("nav_summary"),

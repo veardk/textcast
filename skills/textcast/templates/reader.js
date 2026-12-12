@@ -80,13 +80,26 @@
     const pop = document.createElement('div');
     pop.className = 'aa-popover';
     pop.hidden = true;
+    pop.id = 'appearance-options';
+    btn.setAttribute('aria-controls', pop.id);
 
     function addGroup(title, keys, names, attr) {
-      const grp = document.createElement('div');
+      const custom = attr === 'setFont';
+      const grp = document.createElement(custom ? 'details' : 'div');
       grp.className = 'aa-group';
-      const lbl = document.createElement('div');
+      const lbl = document.createElement(custom ? 'summary' : 'div');
       lbl.className = 'aa-group-label';
       lbl.textContent = title;
+      if (custom) {
+        const current = document.createElement('span');
+        current.className = 'aa-current';
+        lbl.appendChild(current);
+        grp.addEventListener('toggle', () => {
+          if (pop.hidden) return;
+          fitPopover(pop, btn);
+          if (grp.open) pop.scrollTop = pop.scrollHeight;
+        });
+      }
       const seg = document.createElement('div');
       seg.className = 'aa-seg';
       seg.setAttribute('role', 'group');
@@ -114,8 +127,8 @@
     }
 
     addGroup(themeLabel, textcastAppearance.themes, themeNames, 'setTheme');
-    addGroup(fontLabel, ['serif', 'sans', 'kai'], fontNames, 'setFont');
     addGroup(sizeLabel, ['sm', 'md', 'lg'], sizeNames, 'setSize');
+    addGroup(fontLabel, ['serif', 'sans', 'kai'], fontNames, 'setFont');
 
     slot.appendChild(btn);
     slot.appendChild(pop);
@@ -126,7 +139,26 @@
       closeAllPopovers();
       pop.hidden = !willOpen;
       btn.setAttribute('aria-expanded', String(willOpen));
-      if (willOpen) fitPopover(pop, btn);
+      if (!willOpen) return;
+      pop.querySelector('details').open = false;
+      pop.scrollTop = 0;
+      fitPopover(pop, btn);
+      if (!e.detail) pop.querySelector('[data-set-theme][aria-pressed=true]').focus();
+    });
+    // Tab moves between preferences. Arrow keys preview each choice within a group.
+    pop.addEventListener('keydown', e => {
+      const opt = e.target.closest('.aa-opt');
+      if (!opt || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+      const options = $$('.aa-opt', opt.parentElement);
+      const dir = root.dir === 'rtl' ? -1 : 1;
+      const step = opt.dataset.setTheme ? 3 : 1;
+      const delta = {ArrowRight: dir, ArrowLeft: -dir, ArrowDown: step, ArrowUp: -step}[e.key];
+      if (!delta && e.key !== 'Home' && e.key !== 'End') return;
+      e.preventDefault();
+      const index = e.key === 'Home' ? 0 : e.key === 'End' ? options.length - 1 :
+        (options.indexOf(opt) + delta + options.length) % options.length;
+      options[index].focus();
+      options[index].click();
     });
     pop.addEventListener('click', e => {
       const opt = e.target.closest('.aa-opt');
@@ -150,12 +182,14 @@
     const th = root.getAttribute('data-theme') || 'light';
     const fn = root.getAttribute('data-font') || 'serif';
     const sz = root.getAttribute('data-size') || 'md';
-    $$('[data-set-theme]').forEach(b => {
-      b.dataset.sampleFont = textcastAppearance.fonts[b.dataset.setTheme];
-      b.setAttribute('aria-pressed', String(b.dataset.setTheme === th));
-    });
-    $$('[data-set-font]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setFont === fn)));
-    $$('[data-set-size]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setSize === sz)));
+    for (const b of $$('.aa-opt')) {
+      const {setTheme, setFont, setSize} = b.dataset;
+      if (setTheme) b.dataset.sampleFont = textcastAppearance.fonts[setTheme];
+      const selected = setTheme === th || setFont === fn || setSize === sz;
+      b.setAttribute('aria-pressed', String(selected));
+      b.tabIndex = selected ? 0 : -1;
+      if (setFont === fn) b.closest('details').querySelector('.aa-current').textContent = b.textContent;
+    }
   }
 
   const tools = document.getElementById('tools-bar');
@@ -234,7 +268,9 @@
   });
 
   function dismissOutside(e) {
-    if (!e.target.closest('.aa-slot, #toc-popover, #toc-trigger, #mode-trigger, #mode-popover')) closeAllPopovers();
+    // Clicking inside a pinned contents rail should also dismiss a floating menu.
+    const panel = e.target.closest('.aa-slot, #toc-popover, #toc-trigger, #mode-trigger, #mode-popover');
+    if (!panel || (pinned && panel === tocPopover)) closeAllPopovers();
   }
   document.addEventListener('click', dismissOutside);
   document.addEventListener('focusin', dismissOutside);
@@ -252,6 +288,13 @@
       closeAllPopovers();
       setMode(document.body.classList.contains('mode-bi') ? lastSingle : 'bi', true);
     }
+  });
+
+  // Keep the open panel and keyboard focus when a phone rotates or the chat pane resizes.
+  window.addEventListener('resize', () => {
+    for (const btn of $$('.aa-btn[aria-expanded=true]')) fitPopover(btn.nextElementSibling, btn);
+    if (modePopover && !modePopover.hidden) fitPopover(modePopover, modeTrigger);
+    if (tocPopover && !pinned && !tocPopover.hidden) fitPopover(tocPopover, tocTrigger);
   });
 
   // ---------- 2. Reading mode (src / tgt / bi) & Bilingual layout (stack / side)
@@ -560,10 +603,7 @@
     window.addEventListener('pagehide', () => {
       if (saveTimer) { clearTimeout(saveTimer); savePosition(); }
     });
-    window.addEventListener('resize', () => {
-      closeAllPopovers();
-      queueScrollUi();
-    });
+    window.addEventListener('resize', queueScrollUi);
     const observer = new ResizeObserver(() => {
       root.style.setProperty('--bar-h', barHeight() + 'px');
       queueScrollUi();

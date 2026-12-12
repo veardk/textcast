@@ -3,6 +3,8 @@
   if (!search) return;
 
   const filters = document.getElementById('idx-filters');
+  const sourceLabel = filters.previousElementSibling;
+  const sourceTitle = sourceLabel.textContent;
   const feedback = document.querySelector('.idx-feedback');
   const count = document.getElementById('idx-count');
   const clear = document.getElementById('idx-clear');
@@ -19,48 +21,40 @@
   }));
   const format = n => count.dataset.format.replace('{n}', n);
   let source = '';
-  let openBeforeSearch;
-  let first;
+  const collapsedIds = () => groups.filter(g => !g.cat.open).map(g => g.cat.id);
+  let collapsedBeforeSearch;
 
   function filter() {
     const words = normalize(search.value).split(/\s+/).filter(Boolean);
     const active = !!(source || words.length);
-    if (active && !openBeforeSearch) openBeforeSearch = groups.map(g => g.cat.open);
+    if (active && !collapsedBeforeSearch) collapsedBeforeSearch = new Set(collapsedIds());
     let total = 0;
-    first = null;
-    groups.forEach(({ cat, label, rows }, i) => {
+    groups.forEach(({ cat, label, rows }) => {
       let visible = 0;
       for (const item of rows) {
         const hit = (!source || source === item.source) && words.every(word => item.text.includes(word));
         item.row.hidden = !hit;
-        if (hit) {
-          visible++;
-          first ||= item.row;
-        }
+        if (hit) visible++;
       }
       cat.hidden = !visible;
       if (active && visible) cat.open = true;
-      if (!active && openBeforeSearch) cat.open = openBeforeSearch[i];
+      if (!active && collapsedBeforeSearch) cat.open = !collapsedBeforeSearch.has(cat.id);
       label.textContent = format(visible);
       total += visible;
     });
-    if (!active) openBeforeSearch = null;
-    for (const b of filters.children) b.setAttribute('aria-pressed', String(b.value === source));
+    if (!active) collapsedBeforeSearch = null;
+    filters.value = source;
+    sourceLabel.textContent = source || sourceTitle;
+    sourceLabel.parentElement.classList.toggle('selected', !!source);
     empty.hidden = !!total;
     feedback.hidden = !active;
     count.textContent = active ? format(total) : '';
   }
 
   if (sources.size > 1) {
-    for (const value of ['', ...sources]) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'idx-filter-btn';
-      b.textContent = value || filters.dataset.allLabel;
-      b.value = value;
-      b.onclick = () => { source = value; filter(); };
-      filters.appendChild(b);
-    }
+    for (const value of sources) filters.add(new Option(value, value));
+    filters.parentElement.hidden = false;
+    filters.addEventListener('change', () => { source = filters.value; filter(); });
   }
   clear.onclick = () => {
     source = search.value = '';
@@ -76,7 +70,9 @@
       else if (source) clear.click();
       else search.blur();
     }
-    if (e.key === 'Enter' && first) first.querySelector('.spine-title').click();
+    if (e.key === 'Enter' && !feedback.hidden) {
+      document.querySelector('.cat[open]:not([hidden]) .spine-item:not([hidden]) .spine-title')?.click();
+    }
   });
   document.addEventListener('keydown', e => {
     if (e.key !== '/' || e.isComposing || e.metaKey || e.altKey || e.ctrlKey ||
@@ -91,7 +87,8 @@
   window.addEventListener('pagehide', () => {
     const state = {
       query: search.value, source, top: scrollY,
-      open: openBeforeSearch || groups.map(g => g.cat.open)
+      collapsed: collapsedIds(),
+      beforeSearch: collapsedBeforeSearch ? [...collapsedBeforeSearch] : null
     };
     try { sessionStorage.setItem(key, JSON.stringify(state)); } catch {}
   });
@@ -103,9 +100,13 @@
   if (previous) {
     search.value = previous.query;
     if (sources.has(previous.source)) source = previous.source;
-    if (previous.open?.length === groups.length) groups.forEach((g, i) => g.cat.open = previous.open[i]);
+    if (Array.isArray(previous.beforeSearch)) collapsedBeforeSearch = new Set(previous.beforeSearch);
   }
   filter();
+  if (Array.isArray(previous?.collapsed) && (!previous.source || source)) {
+    const collapsed = new Set(previous.collapsed);
+    for (const { cat } of groups) cat.open = !collapsed.has(cat.id);
+  }
 
   // Only link to a title that still exists in this library.
   const resume = document.getElementById('idx-resume');

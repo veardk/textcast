@@ -1,3 +1,4 @@
+import base64
 import json
 import re
 import sys
@@ -105,7 +106,10 @@ class TextcastEditorialRenderTest(unittest.TestCase):
                 render_summary(sample_ir(), sample_enrich(), out, {}),
                 render_transcript(sample_ir(), sample_enrich(), {}, out, {}),
             ]
+        logo = base64.b64encode((SCRIPTS_DIR.parent / "templates/icon.png").read_bytes()).decode()
         for page in pages:
+            self.assertIn(f'<link rel="icon" href="data:image/png;base64,{logo}">', page)
+            self.assertIn(f'<img class="brand-icon" src="data:image/png;base64,{logo}"', page)
             self.assertIn('data-theme-labels="墨蓝|初雪|茶笺|绯樱|夜读|星河"', page)
             for name in themes:
                 self.assertIn(f'[data-set-theme="{name}"]', page)
@@ -281,6 +285,8 @@ class TextcastEditorialRenderTest(unittest.TestCase):
             page = render_index(root, "en")
             self.assertIn('class="spine-summary" href="music/01-demo-summary.html"', page)
             self.assertIn('id="idx-clear"', page)
+            self.assertIn('<select id="idx-filters" aria-label="Source" aria-controls="cat-list">', page)
+            self.assertIn('<label class="idx-source" hidden>', page)
             self.assertNotIn('src="library.js"', page)
             self.assertIn("textcast_shelf:", page)
             (slot["dir"] / files["transcript"]).unlink()

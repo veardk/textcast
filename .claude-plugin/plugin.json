@@ -1,6 +1,6 @@
 {
   "name": "textcast",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Turn a video, subtitle file or long text into a full-text bilingual reading page with chapter guides, synced playback and margin notes.",
   "author": {
     "name": "veardk",

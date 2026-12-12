@@ -8,6 +8,7 @@
 <head>
 <meta charset="utf-8">
 <title>{{nav_index|文库}} · Textcast</title>
+<link rel="icon" href="icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="{{tagline}}">
 <meta name="generator" content="Textcast">
@@ -19,10 +20,7 @@
 
 <header class="hero idx-hero">
   <div class="masthead">
-    <span class="brand"><svg class="brand-icon" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round">
-        <path d="M3 10v12m5-15v14m5-10v14m5-14v14m5-18v14m5-11v12"/>
-        <path d="M13 6V5" stroke="var(--accent)"/>
-      </svg>Textcast</span>
+    <span class="brand"><img class="brand-icon" src="icon.png" alt="" width="32" height="32"><span>Textcast</span></span>
     <div class="aa-slot" data-aa-slot data-aa-label="{{aa_label|阅读设置}}" data-theme-label="{{theme_label|阅读主题}}" data-theme-labels="{{theme_labels|墨蓝|初雪|茶笺|绯樱|夜读|星河}}" data-font-label="{{font_label|正文字体}}" data-font-labels="{{font_labels|宋体|黑体|楷体}}" data-size-label="{{size_label|字号行距}}" data-size-labels="{{size_labels|紧凑|标准|舒朗}}"></div>
   </div>
   <div class="cover">
@@ -35,12 +33,19 @@
   </div>
   <!-- @if categories -->
   <div class="idx-controls" data-textcast-action>
-    <label class="idx-search-box">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input type="search" id="idx-search" aria-label="{{search_placeholder|搜索标题、导语或分类…}}" placeholder="{{search_placeholder|搜索标题、导语或分类…}}" autocomplete="off" aria-keyshortcuts="/" aria-controls="cat-list">
-      <kbd aria-hidden="true">/</kbd>
-    </label>
-    <div class="idx-filters" id="idx-filters" data-all-label="{{filter_all|全部}}"></div>
+    <div class="idx-query">
+      <label class="idx-search-box">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="idx-search" aria-label="{{search_placeholder|搜索标题、导语或分类…}}" placeholder="{{search_placeholder|搜索标题、导语或分类…}}" autocomplete="off" aria-keyshortcuts="/" aria-controls="cat-list">
+        <kbd aria-hidden="true">/</kbd>
+      </label>
+      <label class="idx-source" hidden>
+        <span aria-hidden="true">{{source_label|来源}}</span>
+        <select id="idx-filters" aria-label="{{source_label|来源}}" aria-controls="cat-list">
+          <option value="">{{filter_all|全部}}</option>
+        </select>
+      </label>
+    </div>
     <div class="idx-feedback" hidden>
       <span role="status" id="idx-count" data-format="{{count_format|{n} 篇}}"></span>
       <button type="button" id="idx-clear">{{filter_clear|清除筛选}}</button>

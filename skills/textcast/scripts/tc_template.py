@@ -13,6 +13,7 @@ Templates are complete, previewable HTML files. Syntax:
 are inlined, so every generated page is a single self-contained file; preview.js is dropped. The
 content of <script id="textcast-data"> is replaced with the page's JSON data.
 """
+import base64
 import html
 import re
 from collections import ChainMap
@@ -65,6 +66,8 @@ def _compile(name: str) -> list:
         src = _DATA.sub(lambda m: m.group(1) + "{{data_html}}" + m.group(2), src)
         src = _CSS.sub(lambda m: _ASSET.format(m.group(1)), src)
         src = _JS.sub(lambda m: "" if m.group(1) == "preview.js" else _ASSET.format(m.group(1)), src)
+        icon = base64.b64encode((TPL / "icon.png").read_bytes()).decode("ascii")
+        src = src.replace('"icon.png"', f'"data:image/png;base64,{icon}"')
         _cache[name] = _parse(src, name)
     return _cache[name]
 
