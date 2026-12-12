@@ -23,7 +23,7 @@
 
 Textcast convierte un pódcast o un vídeo en un texto que de verdad puedes leer: la transcripción completa, traducida a tu idioma, organizada por temas con análisis, en una sola página de lectura. Lees a tu ritmo en lugar de ir y venir por una hora de audio.
 
-La página está viva. Se abre en una ventana de lectura con tu agente al lado: selecciona cualquier frase para preguntar por ella o pedir un cambio, y el agente responde y actualiza la página mientras lees. Haz clic en cualquier línea y el vídeo se reproduce desde ese momento en un pequeño reproductor flotante, para que siempre puedas oír cómo se dijo.
+La página está viva. Se abre en una ventana de lectura con tu agente al lado: selecciona cualquier frase para preguntar por ella o pedir un cambio, y el agente responde y actualiza la página mientras lees. Haz clic en una marca de tiempo y el vídeo se reproduce desde ese momento en un pequeño reproductor flotante, para que siempre puedas oír cómo se dijo.
 
 También sirve para artículos y documentos largos. Textcast es una Agent Skill: tu agente lee y traduce por sí mismo, y los scripts se encargan de los subtítulos, los tiempos y las comprobaciones, así que ninguna línea se pierde en un resumen.
 
@@ -113,13 +113,14 @@ El agente obtiene el contenido, lo traduce, lo agrupa por temas, publica la pág
 ## Funciones
 
 - **Leer en lugar de ver**: la transcripción completa de un pódcast o vídeo de YouTube o Bilibili, cada línea en orden, sin omitir nada.
-- **En tu idioma**: lectura en original, traducción o bilingüe lado a lado, traducida por tu agente.
+- **En tu idioma**: lectura en original, traducción o bilingüe en vertical o, en pantallas anchas, en paralelo, traducida por tu agente.
+- **Lectura y comparación** · La primera vez verás la traducción. Pulsa `B` para comparar ambos idiomas y de nuevo para volver. Pulsa el título de un capítulo para leer su guía. En pantallas anchas puedes fijar el índice. Entra en el modo de concentración con `F`, sal con `Esc` y ajusta el tema, la fuente y el tamaño con `Aa`.
 - **Habla mientras lees**: la página se abre en una ventana de lectura ([textcast-chat-axi](https://github.com/veardk/textcast-chat-axi)) con un panel de conversación en tiempo real. Selecciona cualquier texto para preguntar a tu agente o pedir un cambio, y la página se actualiza al instante.
-- **Reproductor de vídeo flotante**: haz clic en cualquier línea y el vídeo se reproduce desde ese momento en una pequeña ventana junto al texto, para escuchar y seguir leyendo.
-- **Temas y análisis**: la transcripción se agrupa en tarjetas por tema, cada una con la explicación del agente, y una página de resumen opcional.
+- **Reproductor de vídeo flotante**: haz clic en una marca de tiempo y el vídeo se reproduce desde ese momento en una pequeña ventana junto al texto, para escuchar y seguir leyendo.
+- **Temas y análisis**: la transcripción se agrupa en capítulos con explicaciones desplegables, y una página de resumen opcional.
 - **Marcas de tiempo fiables**: todos los tiempos salen de los subtítulos, nunca se inventan.
 - **También cualquier texto largo**: archivos de subtítulos (`.srt`, `.vtt`, `.json`), Markdown o texto, o el texto de un PDF o una página web.
-- **Tu propia biblioteca**: las páginas se agrupan en categorías con una página índice, en tema claro, oscuro o sepia, con la interfaz en 17 idiomas.
+- **Tu propia biblioteca**: las páginas se agrupan en categorías con una página índice, con la interfaz en 17 idiomas. Hay seis temas, con Tinta como opción inicial. Puedes elegir una fuente para cada uno. Pulsa `/` para buscar por una o varias palabras. Desde el resumen puedes volver a la frase que estabas leyendo.
 
 ## Dónde se guardan las páginas
 
@@ -142,7 +143,7 @@ Cada página es un único archivo HTML que también funciona si lo abres directa
 - `yt-dlp` (opcional), se usa automáticamente cuando falla la descarga de subtítulos de YouTube
 - Los subtítulos de Bilibili requieren una sesión iniciada. El script lee la cookie de tu navegador u ofrece un inicio de sesión con QR, y la guarda en `~/.textcast/`.
 
-La transcripción de audio o vídeo local todavía no está disponible. Para esos archivos, aporta un archivo de subtítulos.
+La transcripción de audio o vídeo local todavía no está disponible. Para esos archivos, aporta un archivo de subtítulos. Por defecto, `ingest --media` enlaza al archivo original. Para reproducirlo en el chat o llevarlo contigo, `publish --bundle-media` lo copia junto a la transcripción.
 
 ## Comentarios
 

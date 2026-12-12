@@ -399,7 +399,7 @@ def build_segments(cues: list[dict], timed: bool) -> list[dict]:
     """Deterministically merge cues into sentence-sized reading segments.
 
     Every cue lands in exactly one segment, in order. Segments are the unit you
-    translates and the unit topic boundaries snap to.
+    translate and the unit topic boundaries snap to.
     """
     if not timed:
         return [{"id": i, "cues": [i, i], "start_ms": None, "end_ms": None, "text": c["text"]}
@@ -431,7 +431,9 @@ def build_segments(cues: list[dict], timed: bool) -> list[dict]:
         pause = (nxt["start_ms"] - c["end_ms"]) if nxt else 0
         if punctuated:
             span = c["end_ms"] - cur[0]["start_ms"]
-            boundary = (ends_sentence(c["text"]) and (units >= 120 or pause >= 1500)) or pause >= 4000 or units >= 600 or span >= 40_000
+            # Keep a useful replay point after a slow sentence, even with very few words.
+            complete = ends_sentence(c["text"]) and (units >= 120 or pause >= 1500 or span >= 6000)
+            boundary = complete or pause >= 4000 or units >= 600 or span >= 40_000
         else:
             boundary = (ends_sentence(c["text"]) and units >= 20) or pause >= 1500 or units >= 240 or len(cur) >= 8
         if boundary:

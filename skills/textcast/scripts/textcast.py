@@ -141,6 +141,35 @@ def audit(ir: dict, enrich: dict, tr: dict, mode: str) -> tuple[list[str], list[
             break
         prev = i
 
+    for k, nt in enumerate(enrich.get("notes") or []):
+        if not isinstance(nt, dict):
+            errs.append(f"note {k + 1}: must be an object")
+            continue
+        seg_id = nt.get("seg")
+        if not isinstance(seg_id, int) or not 0 <= seg_id < n:
+            errs.append(f"note {k + 1}: seg {seg_id!r} out of range 0..{n - 1}")
+        if not str(nt.get("answer") or "").strip():
+            errs.append(f"note {k + 1}: missing answer")
+
+    seen_revs = set()
+    for k, rv in enumerate(enrich.get("revisions") or []):
+        if not isinstance(rv, dict):
+            errs.append(f"revision {k + 1}: must be an object")
+            continue
+        rid = str(rv.get("id") or "").strip()
+        if not rid or len(rid) > 60 or any(ch.isspace() for ch in rid):
+            errs.append(f"revision {k + 1}: id {rv.get('id')!r} must be 1..60 non-whitespace chars")
+        elif rid in seen_revs:
+            errs.append(f"revision {k + 1}: duplicate id {rid!r}")
+        else:
+            seen_revs.add(rid)
+        for sid in rv.get("segs") or []:
+            if not isinstance(sid, int) or not 0 <= sid < n:
+                errs.append(f"revision {k + 1}: seg {sid!r} out of range 0..{n - 1}")
+        for tnum in rv.get("topics") or []:
+            if not isinstance(tnum, int) or not 1 <= tnum <= len(topics):
+                errs.append(f"revision {k + 1}: topic {tnum!r} out of range 1..{len(topics)}")
+
     if needs_translation(enrich):
         missing = [s["id"] for s in segs if not str(tr.get(str(s["id"]), "")).strip()]
         if missing:
@@ -292,6 +321,37 @@ def cmd_categories(a) -> int:
     return 0
 
 
+def bundle_media(ir: dict, folder: Path, transcript: str) -> dict:
+    """Give the page a sibling media file without changing the working IR or overwriting assets."""
+    import filecmp
+    import shutil
+    from tc_render import AUDIO_EXT
+
+    meta = ir["meta"]
+    if not meta.get("media_file") or not meta.get("has_timestamps"):
+        raise ValueError("--bundle-media needs a timed source ingested with --media")
+    source = Path(meta["media_file"])
+    if not source.is_file():
+        raise FileNotFoundError(f"media file not found: {source}")
+    ext = source.suffix.lower()
+    if ext not in AUDIO_EXT | {".mp4", ".webm", ".mov", ".m4v", ".ogv"}:
+        raise ValueError(f"unsupported media extension for bundling: {ext}")
+    dest = (folder / transcript).with_suffix(ext)
+    try:
+        target = dest.open("xb")
+    except FileExistsError:
+        if dest.is_symlink() or not dest.is_file() or not filecmp.cmp(source, dest, shallow=False):
+            raise FileExistsError(f"refusing to replace a different media file: {dest}") from None
+    else:
+        try:
+            with target, source.open("rb") as stream:
+                shutil.copyfileobj(stream, target, length=1024 * 1024)
+        except BaseException:
+            dest.unlink(missing_ok=True)
+            raise
+    return {**ir, "meta": {**meta, "media_file": str(dest.resolve())}}
+
+
 def cmd_publish(a) -> int:
     from tc_render import Ctx
     from tc_site import SiteError, place, record, site_settings, write_index
@@ -311,6 +371,20 @@ def cmd_publish(a) -> int:
     except SiteError as e:
         print(f"publish failed: {e}", file=sys.stderr)
         return 1
+    if a.bundle_media:
+        if a.mode == "summary":
+            print("publish failed: --bundle-media requires a transcript", file=sys.stderr)
+            return 1
+        try:
+            ir = bundle_media(ir, slot["dir"], slot["transcript"])
+        except (ValueError, OSError) as e:
+            print(f"publish failed: {e}", file=sys.stderr)
+            return 1
+        print(f"Media: {ir['meta']['media_file']}")
+    elif a.mode != "summary" and ir["meta"].get("media_file"):
+        if not Path(ir["meta"]["media_file"]).resolve().is_relative_to(slot["dir"].resolve()):
+            print("  note: for playback inside Textcast Chat, publish with --bundle-media "
+                  "to copy the media next to the page.")
     if slot["created"]:
         print(f"Created category {slot['dir']}/")
     if slot["elsewhere"]:
@@ -438,6 +512,8 @@ def main() -> int:
                                   "when the language differs from the site language)")
     s.add_argument("--mode", choices=("transcript", "summary", "both"), default="transcript")
     s.add_argument("--root", default="textcast/output", help="site root (default: textcast/output)")
+    s.add_argument("--bundle-media", action="store_true",
+                   help="copy the paired local media beside the transcript for offline and Chat playback")
     s.set_defaults(fn=cmd_publish)
 
     s = sub.add_parser("index", help="rebuild textcast/output/index.html")

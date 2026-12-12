@@ -23,7 +23,7 @@
 
 Textcast transforme un podcast ou une vidéo en un texte que l'on peut vraiment lire : la transcription complète, traduite dans votre langue, organisée par thèmes avec une analyse, dans une seule page de lecture. Vous lisez à votre rythme au lieu de naviguer dans une heure d'audio.
 
-La page est vivante. Elle s'ouvre dans une fenêtre de lecture, votre agent juste à côté : sélectionnez n'importe quelle phrase pour poser une question ou demander une modification, et l'agent répond et met la page à jour pendant que vous lisez. Cliquez sur n'importe quelle ligne et la vidéo démarre à ce moment-là dans un petit lecteur flottant, pour toujours entendre comment cela a été dit.
+La page est vivante. Elle s'ouvre dans une fenêtre de lecture, votre agent juste à côté : sélectionnez n'importe quelle phrase pour poser une question ou demander une modification, et l'agent répond et met la page à jour pendant que vous lisez. Cliquez sur un horodatage et la vidéo démarre à ce moment-là dans un petit lecteur flottant, pour toujours entendre comment cela a été dit.
 
 Cela fonctionne aussi pour les longs articles et documents. Textcast est une Agent Skill : votre agent lit et traduit lui-même, et les scripts s'occupent des sous-titres, du minutage et des vérifications, si bien qu'aucune ligne n'est perdue dans un résumé.
 
@@ -113,13 +113,14 @@ L'agent récupère le contenu, le traduit, le regroupe par thèmes, publie la pa
 ## Fonctionnalités
 
 - **Lire au lieu de regarder** : la transcription complète d'un podcast ou d'une vidéo YouTube ou Bilibili, chaque ligne dans l'ordre, rien d'omis.
-- **Dans votre langue** : lecture en original, en traduction ou bilingue côte à côte, traduite par votre agent.
+- **Dans votre langue** : lecture en original, en traduction ou bilingue en alternance ou côte à côte sur grand écran, traduite par votre agent.
+- **Lecture et comparaison** · La traduction s’affiche à la première ouverture. Appuyez sur `B` pour comparer les deux langues, puis à nouveau pour revenir. Cliquez sur un titre de chapitre pour lire son guide. Sur grand écran, vous pouvez épingler le sommaire. Activez la lecture zen avec `F`, quittez-la avec `Échap` et réglez le thème, la police et la taille avec `Aa`.
 - **Parler en lisant** : la page s'ouvre dans une fenêtre de lecture ([textcast-chat-axi](https://github.com/veardk/textcast-chat-axi)) avec un panneau de conversation en direct. Sélectionnez un texte pour interroger votre agent ou demander une modification, et la page se met à jour sur place.
-- **Lecteur vidéo flottant** : cliquez sur n'importe quelle ligne et la vidéo démarre à ce moment-là dans une petite fenêtre à côté du texte, pour écouter tout en continuant à lire.
-- **Thèmes et analyse** : la transcription est regroupée en cartes thématiques, chacune avec l'explication de l'agent, plus une page de résumé facultative.
+- **Lecteur vidéo flottant** : cliquez sur un horodatage et la vidéo démarre à ce moment-là dans une petite fenêtre à côté du texte, pour écouter tout en continuant à lire.
+- **Thèmes et analyse** : la transcription est regroupée en chapitres avec des explications dépliables, plus une page de résumé facultative.
 - **Des horodatages fiables** : chaque temps vient des sous-titres, jamais deviné.
 - **Aussi pour tout long texte** : fichiers de sous-titres (`.srt`, `.vtt`, `.json`), Markdown ou texte, ou le texte d'un PDF ou d'une page web.
-- **Votre propre bibliothèque** : les pages sont classées par catégories avec une page d'index, en thème clair, sombre ou sépia, avec une interface en 17 langues.
+- **Votre propre bibliothèque** : les pages sont classées par catégories avec une page d'index, avec une interface en 17 langues. Choisissez une police pour chacun des six thèmes. Encre est le thème par défaut. Appuyez sur `/` pour rechercher plusieurs mots-clés. Depuis le résumé, revenez à la phrase en cours.
 
 ## Où vont les pages
 
@@ -142,7 +143,7 @@ Chaque page est un fichier HTML unique qui fonctionne aussi quand on l'ouvre dir
 - `yt-dlp` (facultatif), utilisé automatiquement quand la récupération des sous-titres YouTube échoue
 - Les sous-titres Bilibili nécessitent une session connectée. Le script lit le cookie de votre navigateur ou propose une connexion par QR code, et l'enregistre dans `~/.textcast/`.
 
-La transcription locale d'audio ou de vidéo n'est pas encore prise en charge. Pour ces fichiers, fournissez un fichier de sous-titres.
+La transcription locale d'audio ou de vidéo n'est pas encore prise en charge. Pour ces fichiers, fournissez un fichier de sous-titres. Par défaut, `ingest --media` crée un lien vers le fichier d’origine. Pour une copie portable ou la lecture dans le chat, `publish --bundle-media` copie le fichier à côté de la transcription.
 
 ## Retours
 

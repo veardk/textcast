@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Textcast · 逐句全文页模板（模式 1）
+  Textcast · 逐句全文页模板（模式 1 · 书刊连续流版式）
   直接用浏览器打开即可预览版式；scripts/tc_render.py 用真实数据填充后生成最终页面。
   模板语法（取值占位、@each 循环、@if 条件、@sample 预览示例）见 scripts/tc_template.py 顶部说明。
 -->
@@ -14,107 +14,168 @@
 <script src="theme-init.js"></script>
 <link rel="stylesheet" href="base.css">
 </head>
-<body class="{{body_class|mode-bi has-player}}">
-<div class="page">
+<body class="{{body_class|mode-tgt bi-stack has-player}}">
+<div class="reading-progress" id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
 
-<header class="hero">
-  <div class="eyebrow">
-    <span>{{eyebrow|YouTube · jawed · 2005-04-24}}</span>
-    <div class="eyebrow-tools">
-      <!-- @if has_nav -->
-      <nav class="page-nav" aria-label="{{nav_label|页面切换}}">
-        <!-- @if index_href --><a href="{{index_href|#}}" class="nav-index">{{nav_index|索引}}</a><!-- @end index_href -->
-        <!-- @each page_links --><a href="{{href|#}}" aria-current="{{current|page}}">{{label|逐句全文}}</a><!-- @end page_links -->
-        <!-- @sample --><a href="#" aria-current="false">总结分析</a><!-- @end sample -->
-      </nav>
-      <!-- @end has_nav -->
-      <!-- @if origin_href --><a href="{{origin_href|#}}" target="_blank" rel="noopener noreferrer">{{origin_label|原始链接 ↗}}</a><!-- @end origin_href -->
-      <div class="theme-switch" role="group" aria-label="{{theme_label|配色}}" data-labels="{{theme_labels|浅色|暗色|护眼}}"></div>
+<div class="page reader-page">
+<header class="tools-bar" id="tools-bar">
+  <div class="tools-inner">
+    <div class="identity">
+      <!-- @if index_href --><a href="{{index_href|#}}" class="nav-index" title="{{nav_index|文库}}" aria-label="Textcast · {{nav_index|文库}}"><!-- @end index_href -->
+      <span class="brand"><svg class="brand-icon" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round">
+        <path d="M3 10v12m5-15v14m5-10v14m5-14v14m5-18v14m5-11v12"/>
+        <path d="M13 6V5" stroke="var(--accent)"/>
+      </svg>Textcast</span>
+      <!-- @if index_href --></a><!-- @end index_href -->
+    </div>
+    <div class="tools-start">
+      <button type="button" class="toc-trigger" aria-label="{{toc_title|目录}}" id="toc-trigger" data-textcast-action aria-expanded="false" aria-controls="toc-popover">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h14"/></svg>
+        <span class="toc-trigger-text">{{toc_title|目录}}</span>
+        <span class="toc-cur-num" id="toc-cur-num">01</span>
+      </button>
+      <span class="running-title" id="running-title" dir="auto"></span>
+    </div>
+    <div class="tools-end">
+      <!-- @if summary_href -->
+      <a class="summary-link" href="{{summary_href|#}}" title="{{summary_label|总结分析}}" aria-label="{{summary_label|总结分析}}">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM9 8h6m-6 4h6m-6 4h3"/></svg>
+        <span>{{summary_label|总结分析}}</span>
+      </a>
+      <!-- @end summary_href -->
+      <!-- @if translated -->
+      <button type="button" id="mode-trigger" data-textcast-action aria-expanded="false" aria-controls="mode-popover" title="{{mode_label|阅读模式}}">
+        <span></span><i aria-hidden="true"></i>
+      </button>
+      <div id="mode-popover" class="mode-popover" data-textcast-action hidden>
+        <div class="aa-group-label">{{mode_label|阅读模式}}</div>
+        <div class="mode-switch" role="group" aria-label="{{mode_label|阅读模式}}">
+          <!-- @each modes --><button type="button" class="mode-btn" data-mode="{{mode|src}}" data-label="{{label|原文}}" title="{{hint|原文 · English}}" data-textcast-action aria-pressed="{{pressed|false}}">{{hint|原文 · English}}</button><!-- @end modes -->
+          <!-- @sample --><button type="button" class="mode-btn" data-mode="tgt" data-textcast-action aria-pressed="false">译文</button><button type="button" class="mode-btn" data-mode="bi" data-textcast-action aria-pressed="true">双语</button><!-- @end sample -->
+        </div>
+        <div class="bi-switch" role="group" aria-label="{{bi_layout_label|对照版式}}">
+          <button type="button" class="bi-btn" data-bi="stack" data-textcast-action aria-pressed="true" title="{{bi_stack|上下}}" aria-label="{{bi_stack|上下}}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/></svg>{{bi_stack|上下}}</button>
+          <button type="button" class="bi-btn" data-bi="side" data-textcast-action aria-pressed="false" title="{{bi_side|并排}}" aria-label="{{bi_side|并排}}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="6" height="18" rx="1.5"/><rect x="14" y="3" width="6" height="18" rx="1.5"/></svg>{{bi_side|并排}}</button>
+        </div>
+      </div>
+      <!-- @end translated -->
+      <button type="button" id="focus-mode" aria-keyshortcuts="f" data-textcast-action aria-pressed="false" aria-label="{{focus_mode|专注阅读}}" title="{{focus_mode|专注阅读}} (F)">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg>
+      </button>
+      <div class="aa-slot aa-slot-bar" data-aa-slot data-aa-label="{{aa_label|阅读设置}}" data-theme-label="{{theme_label|阅读主题}}" data-theme-labels="{{theme_labels|墨蓝|初雪|茶笺|绯樱|夜读|星河}}" data-font-label="{{font_label|正文字体}}" data-font-labels="{{font_labels|宋体|黑体|楷体}}" data-size-label="{{size_label|字号行距}}" data-size-labels="{{size_labels|紧凑|标准|舒朗}}"></div>
     </div>
   </div>
-  <h1 lang="{{content_lang|zh-CN}}" dir="{{content_dir|ltr}}">{{title|我在动物园：YouTube 上的第一支视频}}</h1>
-  <p class="tagline" lang="{{content_lang|zh-CN}}" dir="{{content_dir|ltr}}">{{tagline|19 秒、一头大象，和互联网视频时代的开端。}}</p>
-  <div class="hero-tokens">
-    <!-- @each tokens --><span><b>{{label|来源}}{{colon|：}}</b><!-- @if badge --><span class="badge-auto">{{value|人工字幕}}</span><!-- @end badge --><!-- @if !badge -->{{value}}<!-- @end badge --></span><!-- @end tokens -->
-    <!-- @sample --><span><b>时长：</b>19s</span><span><b>语言：</b>English → 简体中文</span><!-- @end sample -->
-  </div>
-  <div class="hero-cta">
-    <!-- @each ctas --><a class="{{cls|btn-primary}}" href="{{href|#toc}}" target="{{target}}" rel="{{rel}}">{{label|浏览主题大纲}}</a><!-- @end ctas -->
-    <!-- @sample --><a class="btn-ghost" href="#">查看总结分析</a><!-- @end sample -->
+  <div class="toc-popover" id="toc-popover" data-textcast-action hidden>
+    <div class="toc-heading">
+      <span class="tools-count">{{count|共 2 个主题 · 4 句}}</span>
+      <button type="button" class="guide-all-btn" id="btn-guide-all" data-textcast-action data-expand="{{guide_expand_all|展开导读}}" data-collapse="{{guide_collapse_all|收起导读}}" aria-pressed="false" title="{{guide_expand_all|展开导读}}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></svg><span>{{guide_expand_all|展开导读}}</span></button>
+      <button type="button" id="pin-toc" title="{{pin_toc|固定目录}}" aria-label="{{pin_toc|固定目录}}" aria-pressed="false">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 4v16M6 8h1m-1 4h1"/></svg>
+      </button>
+    </div>
+    <ol class="toc-list">
+      <!-- @each topics -->
+      <li><a href="#topic-{{num|1}}" data-toc-link="{{num|1}}"><span class="toc-num">{{num_label|01}}</span><span class="toc-text" lang="{{content_lang|zh-CN}}" dir="{{content_dir|ltr}}">{{title|大象面前的开场}}</span><span class="toc-time">{{start_ts|00:01}}</span></a></li>
+      <!-- @end topics -->
+      <!-- @sample --><li><a href="#" data-toc-link="2"><span class="toc-num">02</span><span class="toc-text">长鼻子，以及就这些了</span><span class="toc-time">00:07</span></a></li><!-- @end sample -->
+    </ol>
+    <!-- @if has_tokens -->
+    <div class="toc-footer">
+      <!-- @if index_href --><a class="back-link" href="{{index_href|#}}">{{nav_index|文库}}</a><!-- @end index_href -->
+      <div class="hero-byline">
+        <!-- @each tokens --><span class="byline-item {{kind|tok_speakers}}" title="{{label|说话人}}"><b>{{label|说话人}}{{colon|：}}</b><!-- @if badge --><span class="badge-auto">{{value|人工字幕}}</span><!-- @end badge --><!-- @if !badge -->{{value}}<!-- @end badge --></span><!-- @end tokens -->
+        <!-- @sample --><span class="byline-item tok_lang"><b>语言：</b>English → 简体中文</span><!-- @end sample -->
+      </div>
+    </div>
+    <!-- @end has_tokens -->
   </div>
 </header>
 
-<section class="toc-section" id="toc">
-  <h2 class="section-title">{{toc_title|主题索引}}</h2>
-  <div class="toc-card"><ul class="toc">
+<div class="editorial-shell">
+  <aside class="toc-rail" aria-label="{{toc_title|目录}}"></aside>
+  <main class="book-stream">
+    <header class="hero">
+      <div class="cover">
+        <div class="cover-copy">
+          <div class="eyebrow-meta">
+            <span>{{eyebrow|YouTube · jawed · 2005-04-24 · 19s}}</span>
+            <!-- @if origin_href --><a class="origin-link" href="{{origin_href|#}}" target="_blank" rel="noopener noreferrer">{{origin_label|原始链接 ↗}}</a><!-- @end origin_href -->
+          </div>
+          <h1 lang="{{content_lang|zh-CN}}" dir="{{content_dir|ltr}}">{{title_html|我在动物园：YouTube 上的第一支视频}}</h1>
+          <!-- @if tagline --><p class="tagline" lang="{{content_lang|zh-CN}}" dir="{{content_dir|ltr}}">{{tagline|19 秒、一头大象，和互联网视频时代的开端。}}</p><!-- @end tagline -->
+        </div>
+      </div>
+    </header>
     <!-- @each topics -->
-    <li><a href="#topic-{{num|1}}"><span class="toc-num">{{num_label|01}}</span><span lang="{{content_lang|zh-CN}}" dir="{{content_dir|ltr}}">{{title|大象面前的开场}}</span></a><span class="toc-time">{{span|00:01 – 00:07}}</span></li>
-    <!-- @end topics -->
-    <!-- @sample --><li><a href="#"><span class="toc-num">02</span><span>长鼻子，以及就这些了</span></a><span class="toc-time">00:07 – 00:18</span></li><!-- @end sample -->
-  </ul></div>
-</section>
-
-<div class="tools-bar">
-  <span class="tools-count">{{count|共 2 个主题 · 4 句}}</span>
-  <!-- @if translated -->
-  <div class="mode-switch" role="group" aria-label="{{mode_label|阅读模式}}">
-    <!-- @each modes --><button type="button" class="mode-btn" data-mode="{{mode|src}}" aria-pressed="false">{{label|原文 · English}}</button><!-- @end modes -->
-    <!-- @sample --><button type="button" class="mode-btn" data-mode="tgt" aria-pressed="false">译文 · 简体中文</button><button type="button" class="mode-btn" data-mode="bi" aria-pressed="true">双语对照</button><!-- @end sample -->
-  </div>
-  <!-- @end translated -->
-  <div class="tools-buttons"><button type="button" id="btn-expand-all">{{expand_all|展开全部}}</button><button type="button" id="btn-collapse-all">{{collapse_all|收起全部}}</button></div>
-</div>
-
-<main class="topics-container">
-  <!-- @each topics -->
-  <details class="topic" id="topic-{{num|1}}" open>
-    <summary class="topic-head">
-      <div class="topic-header-meta"><span class="section-num">{{num_label|01}}</span><span class="time-range">{{span|00:01 – 00:07}}</span></div>
-      <h2 class="topic-title" lang="{{content_lang|zh-CN}}" dir="{{content_dir|ltr}}">{{title|大象面前的开场}}</h2>
-      <p class="topic-brief" lang="{{content_lang|zh-CN}}" dir="{{content_dir|ltr}}">{{brief|镜头对准象群，讲述者先交代地点。}}</p>
-      <span class="toggle" data-open="{{toggle_open|收起}}" data-closed="{{toggle_closed|展开}}" aria-hidden="true"></span>
-    </summary>
-    <div class="topic-body">
-      <div class="analysis">
-        <span class="section-badge">{{analysis_label|详细解读}}</span>
+    <section class="topic" id="topic-{{num|1}}"{{rev_attr_html}}>
+      <!-- @if has_analysis --><details class="chapter-guide">
+        <summary class="chapter-head guide-summary" data-textcast-action><!-- @end has_analysis -->
+          <h2 class="chapter-heading">
+            <span class="section-num">{{num_label|01}}</span>
+            <span class="topic-title" title="{{span|00:01 – 00:07}}" lang="{{content_lang|zh-CN}}" dir="{{content_dir|ltr}}">{{title|大象面前的开场}}</span>
+          </h2>
+      <!-- @if has_analysis -->
+          <span class="guide-action">
+            <span class="guide-label" data-open="{{guide_open|收起导读}}" data-closed="{{guide_closed|本章导读}}"></span>
+            <span class="guide-chev" aria-hidden="true"></span>
+          </span>
+        </summary>
         <div class="analysis-text" lang="{{content_lang|zh-CN}}" dir="{{content_dir|ltr}}">
+          <div class="time-range">{{span|00:01 – 00:07}}</div>
+      <!-- @end has_analysis -->
+      <!-- @if has_brief --><p class="topic-brief" lang="{{content_lang|zh-CN}}" dir="{{content_dir|ltr}}">{{brief|镜头对准象群，讲述者先交代地点。}}</p><!-- @end has_brief -->
+      <!-- @if has_analysis -->
           <!-- @each analysis --><p>{{text_html|开场一句话就完成了<strong>场景设定</strong>：地点、对象、讲述者的位置。}}</p><!-- @end analysis -->
         </div>
-      </div>
-      <span class="section-badge">{{original_label|原文逐句}}</span>
+      </details><!-- @end has_analysis -->
+
       <div class="reading">
-        <!-- @each flows -->
-        <div class="flow flow-{{mode|bi}}">
-          <!-- @each rows -->
-          <!-- @if is_gap -->
-          <div class="time-skip {{gap_cls}}"><span class="skip-text">{{gap_label|字幕空白}} · <span class="skip-range">{{gap_from|00:06}} → {{gap_to|00:40}}</span> {{gap_span|（约 34s 无字幕）}} · <em>{{gap_note|字幕轨在此区间没有文本}}</em></span></div>
-          <!-- @end is_gap -->
-          <!-- @if is_turn -->
-          <div class="turn" style="--spk: {{color|var(--spk-0)}}"><span class="turn-dot"></span><span class="turn-name">{{speaker|Jawed}}</span></div>
-          <!-- @end is_turn -->
-          <!-- @if is_para -->
-          <div class="para">
-            <!-- @if timed -->
-            <div class="gutter"><!-- @if seekable --><button type="button" class="ts" data-seek="{{seek|1}}" title="{{play_title|从 00:01 播放}}">{{start|00:01}}</button><!-- @end seekable --><!-- @if !seekable --><span class="ts" data-preview="hide">{{start}}</span><!-- @end seekable --><span class="ts-end">{{end|00:07}}</span><span class="ts-seg" aria-hidden="true"></span></div>
-            <!-- @end timed -->
-            <!-- @if !timed --><div class="pnum" data-preview="hide">{{pnum}}</div><!-- @end timed -->
-            <!-- @each texts --><p class="{{cls|txt cjk}}" lang="{{lang|zh-CN}}"><!-- @each segs -->{{sep}}<span class="seg" id="{{uid|seg0-tgt-bi}}" data-seg="{{id|0}}" data-t="{{t|00:01–00:05}}">{{text|好了，我们现在在大象前面，}}</span><!-- @end segs --><!-- @sample --><span class="seg" data-seg="1" data-t="00:05–00:07">这些家伙最酷的地方在于，它们有着非常……</span><!-- @end sample --></p><!-- @end texts -->
-            <!-- @sample --><p class="txt latin second" lang="en"><span class="seg" data-seg="0" data-t="00:01–00:05">All right, so here we are, in front of the elephants</span> <span class="seg" data-seg="1" data-t="00:05–00:07">the cool thing about these guys is that they have really...</span></p><!-- @end sample -->
+        <!-- @each rows -->
+        <!-- @if is_gap -->
+        <div class="time-skip {{gap_cls}}"><span class="skip-text">{{gap_label|字幕空白}} · <span class="skip-range">{{gap_from|00:06}} → {{gap_to|00:40}}</span> {{gap_span|（约 34s 无字幕）}} · <em>{{gap_note|字幕轨在此区间没有文本}}</em></span></div>
+        <!-- @end is_gap -->
+        <!-- @if is_turn -->
+        <div class="turn" style="--spk: {{color|var(--spk-0)}}"><span class="turn-dot"></span><span class="turn-name">{{speaker|Jawed}}</span></div>
+        <!-- @end is_turn -->
+        <!-- @if is_para -->
+        <div class="para">
+          <!-- @if timed -->
+          <div class="gutter"><!-- @if seekable --><button type="button" class="ts" data-seek="{{seek|1}}" data-textcast-action title="{{play_title|从 00:01 播放}}">{{start|00:01}}</button><!-- @end seekable --><!-- @if !seekable --><span class="ts" data-preview="hide">{{start}}</span><!-- @end seekable --><span class="ts-end">{{end|00:07}}</span><!-- @if seekable --><button type="button" class="ts-seg" data-textcast-action hidden></button><!-- @end seekable --><!-- @if !seekable --><span class="ts-seg" hidden data-preview="hide"></span><!-- @end seekable --></div>
+          <!-- @end timed -->
+          <!-- @if !timed --><div class="pnum" data-preview="hide">{{pnum}}</div><!-- @end timed -->
+          <!-- @each texts --><p class="{{cls|txt cjk col-tgt}}" lang="{{lang|zh-CN}}"><!-- @each segs -->{{sep}}<span class="seg" id="{{uid|seg0-tgt}}" data-seg="{{id|0}}" data-t="{{t|00:01–00:05}}" data-start="{{start|00:01}}"{{rev_attr_html}}>{{text|好了，我们现在在大象前面，}}</span><!-- @each note_refs --><button type="button" class="note-ref" data-note-target="{{id|note-1}}" data-note-seg="{{segment|1}}" data-textcast-action title="{{badge|批注 01}}" aria-label="{{badge|批注 01}}">{{num|1}}</button><!-- @end note_refs --><!-- @end segs --><!-- @sample --><span class="seg" data-seg="1" data-t="00:05–00:07" data-start="00:05">这些家伙最酷的地方在于，它们有着非常……</span><!-- @end sample --></p><!-- @end texts -->
+          <!-- @sample --><p class="txt latin col-src" lang="en"><span class="seg" data-seg="0" data-t="00:01–00:05" data-start="00:01">All right, so here we are, in front of the elephants</span> <span class="seg" data-seg="1" data-t="00:05–00:07" data-start="00:05">the cool thing about these guys is that they have really...</span></p><!-- @end sample -->
+          <!-- @if has_notes -->
+          <div class="para-notes">
+            <!-- @each notes -->
+            <aside class="margin-note" id="{{id|note-1}}"{{rev_attr_html}}>
+              <div class="margin-note-head">
+                <button type="button" class="margin-note-badge" data-note-back data-textcast-action aria-label="{{back_sentence|回到原句}} · {{badge|批注 01}}" title="{{back_sentence|回到原句}}">{{badge|批注 01}} ↩</button>
+                <!-- @if question --><span class="margin-note-q">{{question}}</span><!-- @end question -->
+              </div>
+              <!-- @if quote --><blockquote class="margin-note-quote">{{quote}}</blockquote><!-- @end quote -->
+              <div class="margin-note-body" lang="{{content_lang|zh-CN}}" dir="{{content_dir|ltr}}">
+                <!-- @each answer_paras --><p>{{text_html}}</p><!-- @end answer_paras -->
+              </div>
+            </aside>
+            <!-- @end notes -->
           </div>
-          <!-- @end is_para -->
-          <!-- @end rows -->
+          <!-- @end has_notes -->
         </div>
-        <!-- @end flows -->
+        <!-- @end is_para -->
+        <!-- @end rows -->
       </div>
-    </div>
-  </details>
-  <!-- @end topics -->
-</main>
+    </section>
+    <!-- @end topics -->
+  </main>
+</div>
 
 <footer class="provenance-section">
-  <div class="provenance-card">
-    <h3>{{prov_title|制作说明}}</h3>
-    <!-- @each prov_rows --><p><b>{{label|语料来源}}{{colon|：}}</b>{{value_html|YouTube 字幕轨 <code>en</code>（人工字幕），经 yt-dlp 获取。}}</p><!-- @end prov_rows -->
+  <div class="colophon">
+    <h3 class="colophon-title">{{prov_title|制作说明}}</h3>
+    <div class="colophon-body">
+      <!-- @each prov_rows --><p><b>{{label|语料来源}}{{colon|：}}</b>{{value_html|YouTube 字幕轨 <code>en</code>（人工字幕），经 yt-dlp 获取。}}</p><!-- @end prov_rows -->
+    </div>
   </div>
   <div class="foot"><span>Generated by Textcast</span></div>
 </footer>
@@ -122,10 +183,13 @@
 </div>
 
 <!-- @if player -->
-<aside class="player-dock" id="player-dock" hidden><div class="player-bar"><span>{{player_now|正在播放原片}}</span><button type="button" id="player-close" aria-label="{{player_close|关闭播放器}}">×</button></div><div id="player-slot"></div></aside>
+<aside class="player-dock" id="player-dock"{{local_attr_html}} hidden><div class="player-bar"><span role="status" data-paused="{{player_paused|已暂停}}" data-ended="{{player_ended|播放完毕}}" data-error="{{media_error|无法播放，请检查媒体文件}}">{{player_now|正在播放原片}}</span><button type="button" id="player-close" data-textcast-action aria-label="{{player_close|关闭播放器}}">×</button></div><div id="player-slot"></div></aside>
+<button type="button" class="playing-pill" id="playing-pill" data-textcast-action hidden><span class="playing-dot" aria-hidden="true"></span><span id="playing-pill-text">{{jump_playing|定位播放句}}</span></button>
 <!-- @end player -->
+<div class="resume-toast" id="resume-toast" data-textcast-action hidden><button type="button" class="resume-jump" id="resume-jump" data-textcast-action><span id="resume-label">{{resume_reading|继续上次阅读}}</span></button><button type="button" class="resume-dismiss" id="resume-dismiss" data-textcast-action aria-label="{{dismiss|关闭}}">×</button></div>
 
-<script id="textcast-data" type="application/json">{"modes": ["bi", "tgt", "src"], "defaultMode": "bi", "player": {"kind": "youtube", "id": "jNQXAC9IVRw"}, "times": [[1, 5], [5, 7]]}</script>
+<!-- @if has_revisions --><script type="application/json" data-textcast-revisions>{{revisions_html}}</script><!-- @end has_revisions -->
+<script id="textcast-data" type="application/json">{"modes": ["bi", "tgt", "src"], "defaultMode": "tgt", "player": {"kind": "youtube", "id": "jNQXAC9IVRw"}, "times": [[1, 5], [5, 7]]}</script>
 <script src="preview.js"></script>
 <script src="reader.js"></script>
 </body>

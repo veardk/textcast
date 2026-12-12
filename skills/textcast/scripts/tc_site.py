@@ -152,20 +152,28 @@ def site_settings(root: Path, ui_lang: str | None = None) -> dict:
     return cfg
 
 
-def _item(ui: UI, cat_slug: str, it: dict) -> dict:
+def _item(ui: UI, cat_slug: str, cat_title: str, it: dict) -> dict:
     href = lambda f: f"{cat_slug}/{f}"  # noqa: E731
     langs = (f'{lang_name(it["source_lang"])} → {lang_name(it["target_lang"])}'
              if not same_lang(it.get("source_lang"), it.get("target_lang")) else lang_name(it.get("source_lang")))
+    source_label = ui.s.get(f"src_{it['source_type']}", it["source_type"])
+    search_blob = " ".join(filter(None, [
+        it.get("title"), it.get("tagline"), cat_title, source_label, it["source_type"], langs,
+    ])).lower()
     return {
         "href": href(it.get("transcript") or it.get("summary")),
         "num_label": f'{it["number"]:02d}',
         "lang": it.get("target_lang") or "",
         "title": it["title"],
         "tagline": it.get("tagline") or "",
-        "source": ui.s.get(f"src_{it['source_type']}", it["source_type"]),
+        "has_tagline": bool(it.get("tagline")),
+        "source": source_label,
+        "source_type": it["source_type"],
         "duration": fmt_dur(it["duration_ms"]) if it.get("duration_ms") else "",
         "langs": langs,
-        "links": [{"href": href(it[k]), "label": ui.t("nav_" + k)} for k in ("transcript", "summary") if it.get(k)],
+        "search": search_blob,
+        "summary_only": not it.get("transcript"),
+        "summary_href": href(it["summary"]) if it.get("transcript") and it.get("summary") else "",
     }
 
 
@@ -174,16 +182,28 @@ def render_index(root: Path, ui_lang: str) -> str:
     cats = []
     for c in scan_categories(root):
         # skip entries whose files were removed by hand
-        c["items"] = [it for it in c["items"] if any((c["_dir"] / it[k]).exists() for k in ("transcript", "summary") if it.get(k))]
+        for it in c["items"]:
+            for key in ("transcript", "summary"):
+                if it.get(key) and not (c["_dir"] / it[key]).is_file():
+                    it[key] = None
+        c["items"] = [it for it in c["items"] if it.get("transcript") or it.get("summary")]
         if c["items"]:
             cats.append(c)
     return render("index.html", {
         **ui_context(ui.t, ui.ui_lang),
         "tagline": ui.t("idx_tagline"),
+        "nav_index": ui.t("nav_index"),
         "stats": ui.t("idx_stats", cats=len(cats), pages=sum(len(c["items"]) for c in cats)),
+        "search_placeholder": ui.t("search_placeholder"),
+        "filter_all": ui.t("filter_all"),
+        "filter_clear": ui.t("filter_clear"),
+        "summary_label": ui.t("nav_summary"),
+        "resume_reading": ui.t("resume_reading"),
+        "count_format": ui.t("idx_items"),
+        "search_empty": ui.t("search_empty"),
         "categories": [{"slug": c["slug"], "title": c["title"],
                         "count": ui.t("idx_items", n=len(c["items"])), "description": c.get("description") or "",
-                        "items": [_item(ui, c["slug"], it) for it in c["items"]]}
+                        "items": [_item(ui, c["slug"], c["title"], it) for it in c["items"]]}
                        for c in cats],
         "empty": ui.t("idx_empty"),
         "data_html": data_json({"modes": ["src"], "player": None, "times": []}),

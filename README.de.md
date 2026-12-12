@@ -23,7 +23,7 @@
 
 Textcast macht aus einem Podcast oder Video einen Text, den man wirklich lesen kann: das vollständige Transkript, in deine Sprache übersetzt, nach Themen gegliedert und mit Analyse, auf einer einzigen Leseseite. Du liest in deinem eigenen Tempo, statt dich durch eine Stunde Audio zu spulen.
 
-Die Seite ist lebendig. Sie öffnet sich in einem Lesefenster, dein Agent direkt daneben: Markiere einen beliebigen Satz, um danach zu fragen oder eine Änderung zu wünschen, und der Agent antwortet und aktualisiert die Seite, während du liest. Klicke auf eine beliebige Zeile, und das Video spielt ab genau diesem Moment in einem kleinen schwebenden Player – so hörst du jederzeit, wie es gesagt wurde.
+Die Seite ist lebendig. Sie öffnet sich in einem Lesefenster, dein Agent direkt daneben: Markiere einen beliebigen Satz, um danach zu fragen oder eine Änderung zu wünschen, und der Agent antwortet und aktualisiert die Seite, während du liest. Klicke auf einen Zeitstempel, und das Video spielt ab genau diesem Moment in einem kleinen schwebenden Player – so hörst du jederzeit, wie es gesagt wurde.
 
 Auch lange Artikel und Dokumente funktionieren. Textcast ist ein Agent Skill: Dein Agent liest und übersetzt selbst, die Skripte kümmern sich um Untertitel, Zeiten und Prüfungen, sodass keine Zeile in einer Zusammenfassung verloren geht.
 
@@ -113,13 +113,14 @@ Der Agent holt den Inhalt, übersetzt ihn, gliedert ihn nach Themen, veröffentl
 ## Funktionen
 
 - **Lesen statt ansehen**: das vollständige Transkript eines Podcasts oder Videos von YouTube oder Bilibili, jede Zeile in Reihenfolge, nichts ausgelassen.
-- **In deiner Sprache**: Original, Übersetzung oder zweisprachig nebeneinander, übersetzt von deinem Agenten.
+- **In deiner Sprache**: Original, Übersetzung oder zweisprachig untereinander oder auf breiten Bildschirmen nebeneinander, übersetzt von deinem Agenten.
+- **Lesen und vergleichen** · Beim ersten Öffnen siehst du die Übersetzung. Mit `B` blendest du den zweisprachigen Vergleich ein oder aus. Klicke für den Kommentar auf die Kapitelüberschrift. Auf breiten Bildschirmen kannst du das Inhaltsverzeichnis anheften. `F` aktiviert den Lesefokus, `Esc` beendet ihn. Unter `Aa` wählst du Design, Schrift und Größe.
 - **Beim Lesen sprechen**: Die Seite öffnet sich in einem Lesefenster ([textcast-chat-axi](https://github.com/veardk/textcast-chat-axi)) mit einem Live-Gesprächsbereich. Markiere einen Text, um deinen Agenten zu fragen oder eine Änderung zu wünschen, und die Seite aktualisiert sich direkt.
-- **Schwebender Videoplayer**: Klicke auf eine beliebige Zeile, und das Video spielt ab diesem Moment in einem kleinen Fenster neben dem Text – zuhören und weiterlesen.
-- **Themen und Analyse**: Das Transkript wird in Themenkarten gegliedert, jede mit einer Erklärung des Agenten, dazu eine optionale Zusammenfassungsseite.
+- **Schwebender Videoplayer**: Klicke auf einen Zeitstempel, und das Video spielt ab diesem Moment in einem kleinen Fenster neben dem Text – zuhören und weiterlesen.
+- **Themen und Analyse**: Das Transkript wird in Kapitel mit aufklappbaren Erläuterungen gegliedert, dazu eine optionale Zusammenfassungsseite.
 - **Verlässliche Zeitstempel**: Jede Zeit stammt aus den Untertiteln, nie geraten.
 - **Auch für jeden langen Text**: Untertiteldateien (`.srt`, `.vtt`, `.json`), Markdown oder Text sowie Text aus einem PDF oder einer Webseite.
-- **Deine eigene Bibliothek**: Seiten werden in Kategorien mit einer Indexseite geordnet, im hellen, dunklen oder Sepia-Design, mit Oberfläche in 17 Sprachen.
+- **Deine eigene Bibliothek**: Seiten werden in Kategorien mit einer Indexseite geordnet, mit einer Oberfläche in 17 Sprachen. Für jedes der sechs Lesethemen lässt sich eine eigene Schrift wählen. Standard ist Tinte. Mit `/` nach einem oder mehreren Stichwörtern suchen. Aus der Zusammenfassung gelangen Sie zurück zum zuletzt gelesenen Satz.
 
 ## Wo die Seiten landen
 
@@ -142,7 +143,7 @@ Jede Seite ist eine einzelne HTML-Datei, die auch direkt geöffnet funktioniert.
 - `yt-dlp` (optional), wird automatisch genutzt, wenn das Abrufen der YouTube-Untertitel scheitert
 - Bilibili-Untertitel brauchen eine angemeldete Sitzung. Das Skript liest das Cookie aus deinem Browser oder bietet eine QR-Anmeldung an und speichert es in `~/.textcast/`.
 
-Lokale Transkription von Audio oder Video wird noch nicht unterstützt. Für solche Dateien bitte eine Untertiteldatei bereitstellen.
+Lokale Transkription von Audio oder Video wird noch nicht unterstützt. Für solche Dateien bitte eine Untertiteldatei bereitstellen. Standardmäßig verlinkt `ingest --media` die Originaldatei. Für die Wiedergabe im Chat oder zum Mitnehmen kopiert `publish --bundle-media` die Datei neben das Transkript.
 
 ## Feedback
 

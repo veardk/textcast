@@ -23,7 +23,7 @@
 
 Textcast turns a podcast or video into text you can actually read: the full transcript, translated into your language, organised into topics with analysis, in one reading page. You read at your own pace instead of scrubbing through an hour of audio.
 
-The page is live. It opens in a reading window with your agent beside it: select any sentence to ask about it, or ask for a change, and the agent answers and updates the page while you read. Click any line and the video plays from that moment in a small floating player, so you can always hear how it was said.
+The page is live. It opens in a reading window with your agent beside it: select any sentence to ask about it, or ask for a change, and the agent answers and updates the page while you read. Click a timestamp and the video plays from that moment in a small floating player, so you can always hear how it was said.
 
 Long articles and documents work too. Textcast is an Agent Skill: your agent does the reading and translating itself, and the scripts handle captions, timing and checks, so no line is ever summarised away.
 
@@ -113,13 +113,14 @@ The agent fetches the source, translates it, groups it into topics, publishes th
 ## Features
 
 - **Read instead of watch**: the full transcript of a YouTube or Bilibili podcast or video, every line in order, nothing left out.
-- **In your language**: original, translation or side-by-side bilingual reading, translated by your agent.
+- **In your language**: original, translation or bilingual reading (stacked or, on wide screens, side by side), translated by your agent.
+- **Reading and comparison** · Translated pages open in your language on first use. Press `B` to compare both languages and again to return. Select a chapter heading for its guide, or pin the contents on wide screens. Use `F` to focus, `Esc` to return and `Aa` for themes, fonts and text size.
 - **Talk while you read**: the page opens in a reading window ([textcast-chat-axi](https://github.com/veardk/textcast-chat-axi)) with a live conversation panel. Select any text to ask your agent about it, or ask for a change, and the page updates in place.
-- **Floating video player**: click any line and the video plays from that moment in a small window beside the text, so you can listen and keep reading.
-- **Topics and analysis**: the transcript is grouped into topic cards, each with the agent's explanation, plus an optional summary page.
+- **Floating video player**: click a timestamp and the video plays from that moment in a small window beside the text, so you can listen and keep reading.
+- **Topics and analysis**: the transcript is grouped into chapters with expandable guides, plus an optional summary page.
 - **Timestamps you can trust**: every time comes from the captions, never guessed.
 - **Any long text, too**: subtitle files (`.srt`, `.vtt`, `.json`), Markdown or text, or text from a PDF or web page.
-- **Your own library**: pages are grouped into categories with an index page, in light, dark or sepia, with labels in 17 languages.
+- **Your own library**: pages are grouped into categories with an index page, with labels in 17 languages. Choose from six themes, starting with Ink, and set a different font for each one. Press `/` to search with one or more keywords. Return from a summary to the sentence you were reading.
 
 ## Where the pages go
 
@@ -142,7 +143,7 @@ Every page is a single HTML file that also works when opened directly.
 - `yt-dlp` (optional), used automatically when the YouTube fetcher fails
 - Bilibili captions need a logged-in session. The fetcher reads the cookie from your browser or offers a QR login, and saves it in `~/.textcast/`.
 
-Local audio or video transcription is not supported yet. For such files, provide a subtitle file.
+Local audio or video transcription is not supported yet. For such files, provide a subtitle file. By default, `ingest --media` links to the original recording. For playback in the chat window or a portable copy, use `publish --bundle-media` to copy it beside the transcript.
 
 ## Feedback
 

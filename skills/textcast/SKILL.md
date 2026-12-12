@@ -1,6 +1,6 @@
 ---
 name: textcast
-description: Turn a YouTube / Bilibili video link, a subtitle file (.srt/.vtt/.json), or a text document (.md/.txt, or text extracted from PDF / web pages) into a self-contained HTML reading page — every original line in chronological order, with original / translation / bilingual modes, collapsible topic cards with analysis, verified timestamps, click-to-seek playback, and an optional summary page. Use when the user wants to read, translate, or deeply understand a video, podcast, or long text without missing any content.
+description: Turn a YouTube / Bilibili video link, a subtitle file (.srt/.vtt/.json), or a text document (.md/.txt, or text extracted from PDF / web pages) into a self-contained HTML reading page — every original line in chronological order, with original / translation / bilingual modes, chapters with collapsible reading guides, verified timestamps, click-to-seek playback, and an optional summary page. Use when the user wants to read, translate, or deeply understand a video, podcast, or long text without missing any content.
 ---
 
 # Textcast
@@ -90,7 +90,7 @@ python3 scripts/textcast.py ingest "<url-or-file>" -o textcast/output/.work/<slu
   human-made track over auto-generated; language priority is `--sub-lang` →
   English → common languages → first available (pass `--sub-lang` to get the spoken language when
   it is not English).
-  `meta.fetcher` records which tool produced the text (shown on the page's provenance card), and
+  `meta.fetcher` records which tool produced the text (shown in the page footer), and
   `meta.fallback_reason` records why yt-dlp was used. Fallback happens silently from the user's
   view except for one `[textcast] … falling back to yt-dlp` line on stderr — mention it.
 - **Bilibili login**: subtitles need a logged-in session. The script looks for a cookie in this order:
@@ -175,7 +175,7 @@ Fix every audit error and re-run; publishing refuses while errors remain.
 
 ### 6. Choose a category and publish
 
-Every published page lives in a category folder, and `textcast/output/index.html` shows one card per
+Every published page lives in a category folder, and `textcast/output/index.html` shows one expandable list per
 category. First look at what already exists:
 
 ```bash
@@ -190,7 +190,7 @@ python3 scripts/textcast.py categories textcast/output
 
 ```bash
 python3 scripts/textcast.py publish <work> --category <category-slug> \
-  [--category-title "显示名"] [--category-desc "一句话说明"] --mode <mode>
+  [--category-title "显示名"] [--category-desc "一句话说明"] --mode <mode> [--bundle-media]
 ```
 
 `publish` creates the folder if needed, numbers the page within its category (`01-`, `02-` …;
@@ -200,11 +200,17 @@ site's gets its own page, `NN-<slug>-<lang>.html`), records it in
 kebab-case are rejected. The index page language is fixed by the first publish; change it with
 `python3 scripts/textcast.py index textcast/output --ui-lang <lang>`.
 
+If the reader wants a portable copy with local playback, publish the timed transcript with
+`--bundle-media` and keep the same flag when republishing. This copies the paired local
+audio/video beside the HTML, where the reading window can play it. Include that file when
+moving the page. Without the flag, the page links to the original file and a reading window
+cannot play files outside the page directory. A different existing file is never overwritten.
+
 ### 7. Deliver
 
 Run step 8's open command first, without asking. Your delivery message: the absolute paths of the
 generated pages and of `textcast/output/index.html`, and that the reading window is open. That window is the
-deliverable: for video sources it is also the in-page player (clicking a line plays YouTube /
+deliverable: for video sources it is also the in-page player (clicking a timestamp plays YouTube /
 Bilibili in a floating player). Opened directly as a file, YouTube clicks jump to the video in a new
 tab (YouTube blocks embeds on `file://`); `python3 scripts/textcast.py serve textcast/output` is only for
 in-page playback without the conversation.
@@ -232,7 +238,7 @@ ending with one line: the window is listening, and when they are done talking th
 `next_step` says, and keep following `next_step` (when to reply, keep polling, or stop).
 
 One command opens the published page in a local window with a conversation panel and, for YouTube / Bilibili pages, a floating video player
-that plays from the clicked line. The user clicks or selects text to ask or leave notes, and you
+that plays from the chosen timestamp. The user clicks or selects text to ask or leave notes, and you
 receive them with exact locations. The page file itself is unchanged, so opened directly it is
 still the plain reading page.
 
@@ -246,14 +252,15 @@ authority on the loop. Each note carries a `selector` that tells you what it poi
 
 | Selector | Means | Edit |
 |---|---|---|
-| `span#seg<N>-tgt-<mode>` | translation of segment N | the `"<N>"` key in whichever `translations/NNN.json` holds it |
-| `span#seg<N>-src-<mode>` | original text of segment N | never edit; if the user reports a caption error, say the original is kept as captured |
-| `details#topic-<N> …` | topic card N (1-based): title, brief or analysis paragraph | `enrich.json` → `topics[N-1]` |
+| `span#seg<N>-tgt` | translation of segment N | the `"<N>"` key in whichever `translations/NNN.json` holds it |
+| `span#seg<N>-src` | original text of segment N | never edit; if the user reports a caption error, say the original is kept as captured |
+| `section#topic-<N> …` | chapter / topic N (1-based): title, brief or analysis paragraph | `enrich.json` → `topics[N-1]` |
+| `aside#note-<N> …` | pinned margin note | `enrich.json` → `notes` |
 | anything else | hero, summary page, etc. | match the quoted `text` to the `enrich.json` field |
 
-- A question (not a change request): answer it in the reply, edit nothing.
+- A question (not a change request): answer it in the reply, edit nothing — unless the user asks to **pin** an answer as a margin note (or sends a queued **Pin as margin note** request from the panel), in which case append an entry `{ "id": "note-K", "seg": N, "quote": "…", "question": "…", "answer": "…" }` to `enrich.json` → `notes`, record it in `enrich.json` → `revisions`, run `audit`, and re-run `publish`.
 - A change: edit only `translations/*.json` or `enrich.json` (hard rules still apply: one
-  segment in, one out; topics stay chronological), run `audit`, then re-run the same `publish`
+  segment in, one out; topics stay chronological), append a round to `enrich.json` → `revisions` (`{ "id": "rev-K", "label": "…", "summary": "…", "segs": [...], "topics": [...], "notes": [...] }`) so the review window's **Revisions** legend can reveal what changed, run `audit`, then re-run the same `publish`
   command (same category and `--mode`). Re-publishing keeps the file path, so the review page
   reloads by itself. Then reply with what changed (segment ids) through `poll --agent-reply`, run
 as above.
@@ -267,15 +274,28 @@ as above.
   write — strings live in `templates/i18n.json` (zh, zh-Hant, en, ja, ko, fr, de, es, pt, it, ru, ar,
   hi, vi, th, id, tr; others fall back to en). Arabic (and other RTL targets) get a mirrored RTL layout.
   Set `ui_lang` in enrich.json only if the user explicitly wants a different UI language.
-- Colour themes 浅色 / 暗色 / 护眼 (light / dark / sepia) via the switch at the top; follows the
-  system until the reader picks one, then remembers it.
-- Reading modes **原文 / 译文 / 双语对照** (bilingual default); hidden when no translation.
-- Topic cards are collapsible (toggle at the card's top-right); each has the analysis, then the
-  full original text.
-- Timed sources: left gutter shows paragraph start/end; hovering a sentence shows its exact
-  time and highlights its counterpart; clicking a sentence or time seeks the player.
+- **Aa** offers six themes. Ink (warm paper and navy) is the default. Snow and Galaxy use sans
+  type, Tea uses Kai, and Ink, Blossom and Dusk use serif type. Font choices are independent for
+  each theme. Text size and line spacing carry across themes. Preferences and reading position
+  persist where the browser allows local storage. A review window can supply its own theme.
+- Translated pages start in the target language unless the reader has already chosen a mode.
+  The language menu switches between original, translation and bilingual text. Press B to compare
+  both languages and B again to return. Bilingual text can be stacked or, above 960 px, side by side.
+- Select a chapter heading to read its guide. The contents menu tracks the current chapter and
+  toggles all guides. From 1100 px it can be pinned beside single-column text.
+- The focus button or F hides the side index and timestamps. The top bar slips away when scrolling
+  down and returns when scrolling up or moving the pointer to the top. Escape closes a menu first,
+  then leaves focus mode.
+- Timed sources show paragraph times. Hover a sentence or tap it on touch screens to highlight
+  its counterpart and reveal its time. For playable sources use the paragraph timestamp, sentence
+  play button or Alt/Option-click on a sentence. Ordinary text selection does not trigger playback.
 - Caption gaps ≥ 15 s are marked automatically (≥ 60 s more prominently).
 - Text sources render as 精读版式: paragraph numbers instead of times, no player.
+- In the library, press / to search across titles, descriptions, categories and sources.
+  All search terms must match. Enter opens the first match. Returning to the library restores
+  filters in the same tab where browser storage is available.
+- Use the summary’s transcript link to return to the current sentence. A note number takes you
+  to its explanation in either language, and the note heading takes you back.
 
 ## Page templates
 
@@ -287,7 +307,7 @@ The scripts only fill in data. They use `{{name|sample}}` values and the `@each`
 `@sample` comment blocks; the syntax is documented at the top of `scripts/tc_template.py`.
 
 When a page is generated, `base.css`, `theme-init.js` and `reader.js` are inlined into it, so every
-output page is still a single self-contained file. `preview.js` is used only for previewing a
+output page is still a single self-contained HTML file. The index also inlines `library.js`. Local media stays separate. `preview.js` is used only for previewing a
 template and is never included in output pages.
 
 ## Not yet implemented

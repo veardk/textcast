@@ -72,7 +72,9 @@ is rendered from these files only (entries whose HTML was deleted are skipped).
 - **segments** are sentence-sized reading units built deterministically from cues. Every cue
   belongs to exactly one segment, in order. A cue with `turn` always starts a new segment, which
   carries `"turn": true` — a hint about the source captions, not a paragraph rule (no symbol is shown). Segments are what you translate, what
-  topics and speakers snap to, and what the page highlights and seeks.
+  topics and speakers snap to, and what the page highlights and seeks. For punctuated tracks,
+  a sentence ending at least six seconds into the segment also starts a new replay point at
+  the next cue. Existing IRs keep their segment ids.
 - Segment text and times always come from the IR. You never re-type original text or
   timestamps, so completeness and time accuracy hold by construction.
 
@@ -107,6 +109,26 @@ is rendered from these files only (entries whose HTML was deleted are skipped).
     "key_points": ["…", "…"],
     "dimensions": [ { "title": "论证结构", "paragraphs": ["…"] } ]
   },
+  "notes": [                                // optional: margin notes pinned from reader Q&A
+    {
+      "id": "note-1",                       // optional unique slug
+      "seg": 42,                            // required: segment id (0..n-1)
+      "quote": "excerpt",                   // optional: short quoted phrase
+      "question": "reader's question",      // optional
+      "answer": "distilled explanation (**bold** and `code` supported)"
+    }
+  ],
+  "revisions": [                            // optional: revision legend entries for textcast-chat-axi
+    {
+      "id": "rev-1",                        // required: unique, no whitespace, <=60 chars
+      "label": "润色第 12 句译文",            // short heading
+      "timestamp": "2026-11-18 03:20",      // optional display time
+      "summary": "统一了专业术语译法",         // optional summary
+      "segs": [12],                         // optional: segment ids touched in this round
+      "topics": [2],                        // optional: 1-based topic numbers touched
+      "notes": ["note-1"]                   // optional: note ids added/edited
+    }
+  ],
   "translations": { "0": "…" }              // optional; prefer translations/*.json batches
 }
 ```
